@@ -86,11 +86,13 @@ function drawSelection() {
   if(frame) el("rect",{x:Math.min(frame.x,frame.u),y:Math.min(frame.y,frame.v),
     width:Math.abs(frame.x-frame.u),height:Math.abs(frame.y-frame.v),stroke:"#763bc9",fill:"#763bc9","fill-opacity":0.12},layer);
   $("vertical").disabled=$("horizontal").disabled=group.length<2;
+  svg.classList.toggle("selecting",armed);
+  $("marquee").textContent=armed?"Отменить выделение":"Выделить ряд";
   $("marquee").setAttribute("aria-pressed",String(armed));
-  $("groupInfo").textContent=armed?"Обведите мышью центры стеллажей":group.length?"Выбрано: "+group.length:"";
+  $("groupInfo").textContent=armed?"Щёлкните стеллаж ряда или протяните рамку":group.length?"Выбрано: "+group.length:"";
 }
 function resetSelection(){group=[];frame=null;armed=false;drawSelection();}
-$("marquee").onclick=()=>{const enable=!armed;resetSelection();choose(null);armed=enable;cal=null;pickingStart=false;drawSelection();};
+$("marquee").onclick=()=>{if(!a.some(o=>!o.obs)){ $("groupInfo").textContent="На плане пока нет стеллажей. Откройте JSON расстановки или добавьте стеллаж.";return;}const enable=!armed;resetSelection();choose(null);armed=enable;cal=null;pickingStart=false;drawSelection();};
 function alignGroup(axis){
   if(group.length<2)return;
   const anchor=group.reduce((p,q)=>axis==="x"?(p.y<=q.y?p:q):(p.x<=q.x?p:q));
@@ -366,7 +368,8 @@ svg.onpointerdown = (e) => {
     return;
   }
   if(armed || e.shiftKey){
-    choose(null);armed=true;frame={x:p.x,y:p.y,u:p.x,v:p.y,id:e.pointerId};
+    const rack=a.find(o=>!o.obs && o.id===e.target.closest("[data-id]")?.dataset.id);
+    choose(null);armed=true;frame={x:p.x,y:p.y,u:p.x,v:p.y,rack,id:e.pointerId,startX:e.clientX,startY:e.clientY};
     svg.setPointerCapture(e.pointerId);drawSelection();return;
   }
   let id = e.target.closest("[data-id]")?.dataset.id,
@@ -404,7 +407,19 @@ svg.onpointerup=e=>{
     const p=point(e);
     group=a.filter(o=>!o.obs && o.x>=Math.min(frame.x,p.x) && o.x<=Math.max(frame.x,p.x)
       && o.y>=Math.min(frame.y,p.y) && o.y<=Math.max(frame.y,p.y));
-    frame=null;armed=false;drawSelection();
+    if(frame.rack && Math.hypot(e.clientX-frame.startX,e.clientY-frame.startY)<5){
+      const rack=frame.rack, vertical=rack.r%180!==0;
+      const along=vertical?"y":"x", across=vertical?"x":"y";
+      const inLine=a.filter(o=>!o.obs && o.r%180===rack.r%180 &&
+        Math.abs(o[across]-rack[across])<=rack.d*scale/1000).sort((l,r)=>l[along]-r[along]);
+      const near=(l,r)=>r[along]-l[along]<=(l.w+r.w)*scale/2000+0.5*scale;
+      let first=inLine.indexOf(rack),last=first;
+      while(first>0 && near(inLine[first-1],inLine[first]))first--;
+      while(last+1<inLine.length && near(inLine[last],inLine[last+1]))last++;
+      group=inLine.slice(first,last+1);
+    }
+    frame=null;armed=group.length===0;drawSelection();
+    if(armed)$("groupInfo").textContent="Ряд не попал в выделение. Щёлкните по стеллажу или протяните рамку.";
   }
   drag=null;
 };

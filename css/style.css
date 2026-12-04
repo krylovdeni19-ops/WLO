@@ -113,3 +113,6 @@ small {
 #routePanel textarea { display:block; width:100%; padding:8px; border:1px solid #c4cfda; border-radius:6px; font:inherit }
 #routePanel button,#routePanel select { margin:3px 0; width:100% }
 #report { white-space: pre-line; font-size:13px; line-height:1.55; margin:8px 0 }
+#marquee[aria-pressed=true]{background:#57319a;color:white}
+svg.selecting{cursor:crosshair;outline:3px solid #7952af;outline-offset:-3px}
+#groupInfo:not(:empty){flex-basis:100%;padding:5px 8px;background:#f1ebfa;color:#40216c}
