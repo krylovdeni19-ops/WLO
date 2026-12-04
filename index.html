@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>WLO 0.3.1</title
+  /><title>WLO 0.3.2</title
   ><link rel="stylesheet" href="css/style.css" />
   <header><div class="brand"><i>▤</i> WLO <span>Планировщик склада</span></div><div><button id="load">Открыть JSON</button> <button id="save">Сохранить JSON</button><input id="file" type="file" accept=".json" hidden></div></header>
 <nav aria-label="Рабочие разделы"><button data-tab="layout">Расстановка</button><button data-tab="picking">Сборка</button><button data-tab="analytics">Статистика</button></nav>
@@ -68,7 +68,7 @@
 <button id="makeBase">Запомнить исходную расстановку</button><button id="returnBase">Вернуть исходную расстановку</button>
 <button id="demo">Открыть учебный пример</button></div></aside>
 <section id="map"><div class="maphead"><h2>План склада</h2><div><button id="undo">↶ Отмена</button> <button id="reset">Весь план</button> <button id="grid">Сетка</button></div></div>
-<div class="toolbar"><button id="marquee">Выделить ряд</button><button id="vertical" disabled>По вертикали</button><button id="horizontal" disabled>По горизонтали</button><span id="groupInfo" role="status"></span></div><div class="stage">
+<div class="toolbar"><button id="moveRow" aria-pressed="false">Перетащить ряд</button><button id="marquee">Выделить ряд</button><button id="vertical" disabled>По вертикали</button><button id="horizontal" disabled>По горизонтали</button><span id="groupInfo" role="status"></span></div><div class="stage">
         <svg id="svg" viewBox="270 45 1320 750">
           <defs>
             <pattern
