@@ -3,27 +3,11 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>WLO 0.2.2</title
+  /><title>WLO 0.3.0</title
   ><link rel="stylesheet" href="css/style.css" />
-  <header>
-    <b>WLO / Планировщик склада · 0.2.2</b><span>Локальный прототип</span>
-  </header>
-  <main>
-    <aside>
-      <details id="routePanel" open><summary>Маршрут сборки</summary>
-<small id="calStatus"></small><p>Назовите коробочные стеллажи по номеру МХ, например 02. Для паллетного места укажите полный адрес.</p>
-<button id="setStart">Отметить выход из приёмки</button>
-<label>Ширина тележки, мм<input id="width" type="number" min="1"></label>
-<label>МХ и количество<textarea id="task" rows="4" placeholder="02.01.03 2&#10;04.03.01 1"></textarea></label>
-<small>Одна строка на МХ. Пустая строка начинает следующее задание.</small>
-<label>Скорость ходьбы, м/мин<input id="speed" type="number" min="0" placeholder="По замеру"></label>
-<label>Отбор одной единицы, секунд<input id="pick" type="number" min="0" placeholder="По замеру"></label>
-<button id="calculate" class="primary">Рассчитать маршрут</button>
-<select aria-label="Задание на карте" id="taskIndex"></select><select id="routeKind" aria-label="Порядок обхода"><option value="better">Предложенный порядок</option><option value="original">Порядок по листу</option></select>
-<div id="report" role="status"></div>
-<button id="makeBase">Запомнить исходную расстановку</button><button id="returnBase">Вернуть исходную расстановку</button>
-<button id="demo">Открыть учебный пример</button></details>
-<h3>Библиотека</h3>
+  <header><div class="brand"><i>▤</i> WLO <span>Планировщик склада</span></div><div><button id="load">Открыть JSON</button> <button id="save">Сохранить JSON</button><input id="file" type="file" accept=".json" hidden></div></header>
+<nav aria-label="Рабочие разделы"><button data-tab="layout">Расстановка</button><button data-tab="picking">Сборка</button><button data-tab="analytics">Статистика</button></nav>
+<main><aside id="panel"><div id="layout"><h2>Расстановка</h2><h3>Тип стеллажа</h3>
       <select id="type">
         <option value="1000,600,15">Коробочный 1000 × 600</option>
         <option value="1200,600,15">Коробочный 1200 × 600</option>
@@ -39,7 +23,11 @@
         >МХ на стеллаж<input id="n" type="number" value="15" min="0" /></label
       ><button class="primary" id="add">Добавить стеллаж</button
       ><button id="obs">Добавить препятствие</button>
-      <h3>Выбранный объект</h3>
+      
+<h3>Установка ряда</h3><div class="fields"><label>Количество<input id="count" type="number" min="1" value="1"></label><label>Зазор, мм<input id="gap" type="number" min="0" value="0"></label></div>
+<label>Поворот и направление<select id="angle"><option value="0">0° · вправо</option><option value="90">90° · вниз</option><option value="180">180° · влево</option><option value="270">270° · вверх</option></select></label>
+<button class="primary" id="rowAdd">Поставить ряд на плане</button><p role="status" id="rowHint"></p>
+<details><summary>Выбранный объект</summary>
       <label>Название / номер<input id="name" /></label>
       <div class="row">
         <button id="rot">↻ 90°</button><button id="copy">Копия</button>
@@ -52,7 +40,7 @@
       <div class="row">
         <button id="apply">Размеры</button><button id="del">Удалить</button>
       </div>
-      <h3>Масштаб</h3>
+      </details><details><summary>Масштаб плана</summary>
       <label
         >Пикселей на метр<input
           id="scale"
@@ -65,32 +53,22 @@
         >Масштаб предварительный. Укажите известное расстояние на
         чертеже.</small
       >
-      <h3>Подсказка</h3>
-      <small
-        >Перетаскивайте объекты. Тёмная сторона — фронт отбора. Колесо —
-        масштаб, пустое место — перемещение карты. Размеры применяются к
-        выбранному объекту кнопкой «Размеры».</small
-      >
-    </aside>
-    <section>
-      <div class="toolbar">
-        <button id="marquee" aria-pressed="false" title="Обведите центры стеллажей рамкой">Выделить ряд</button>
-        <button id="vertical" disabled>Выровнять по вертикали</button>
-        <button id="horizontal" disabled>Выровнять по горизонтали</button>
-        <span id="groupInfo" role="status"></span>
-        <button id="undo">↶ Отмена</button
-        ><button id="save">Сохранить JSON</button
-        ><button id="load">Открыть JSON</button
-        ><input
-          id="file"
-          type="file"
-          accept=".json"
-          hidden
-          style="display: none"
-        /><button id="reset">Весь план</button><button id="grid">Сетка</button
-        ><button id="clear">Очистить</button>
-      </div>
-      <div class="stage">
+      </details><details><summary>Действия с планом</summary><button id="clear">Очистить план</button></details></div>
+<div id="picking" hidden><h2>Сборка</h2>
+<small id="calStatus"></small><p>Назовите коробочные стеллажи по номеру МХ, например 02. Для паллетного места укажите полный адрес.</p>
+<button id="setStart">Отметить выход из приёмки</button>
+<label>Ширина тележки, мм<input id="width" type="number" min="1"></label>
+<label>МХ и количество<textarea id="task" rows="4" placeholder="02.01.03 2&#10;04.03.01 1"></textarea></label>
+<small>Одна строка на МХ. Пустая строка начинает следующее задание.</small>
+<label>Скорость ходьбы, м/мин<input id="speed" type="number" min="0" placeholder="По замеру"></label>
+<label>Отбор одной единицы, секунд<input id="pick" type="number" min="0" placeholder="По замеру"></label>
+<button id="calculate" class="primary">Рассчитать маршрут</button>
+<select aria-label="Задание на карте" id="taskIndex"></select><select id="routeKind" aria-label="Порядок обхода"><option value="better">Предложенный порядок</option><option value="original">Порядок по листу</option></select>
+<div id="report" role="status"></div>
+<button id="makeBase">Запомнить исходную расстановку</button><button id="returnBase">Вернуть исходную расстановку</button>
+<button id="demo">Открыть учебный пример</button></div></aside>
+<section id="map"><div class="maphead"><h2>План склада</h2><div><button id="undo">↶ Отмена</button> <button id="reset">Весь план</button> <button id="grid">Сетка</button></div></div>
+<div class="toolbar"><button id="marquee">Выделить ряд</button><button id="vertical" disabled>По вертикали</button><button id="horizontal" disabled>По горизонтали</button><span id="groupInfo" role="status"></span></div><div class="stage">
         <svg id="svg" viewBox="270 45 1320 750">
           <defs>
             <pattern
@@ -138,8 +116,6 @@
           <g id="objects" /><g id="path" pointer-events="none" /><g id="origin" pointer-events="none" /><g id="selection" pointer-events="none" />
         </svg>
       </div>
-      <div id="stats"></div>
-    </section>
-  </main>
-  <script src="js/routes.js"></script><script src="js/app.js"></script><script src="js/route-panel.js"></script>
-</html>
+      <div id="stats"></div></section>
+<section id="analytics" hidden><h1>Статистика склада</h1><p id="statScope"></p><div id="cards"></div><article><h2>Пробег по заданиям</h2><p>По листу и в предложенном порядке, м</p><div id="bars"></div></article></section></main>
+<script src="js/routes.js"></script><script src="js/app.js"></script><script src="js/route-panel.js"></script><script src="js/workspace.js"></script></html>

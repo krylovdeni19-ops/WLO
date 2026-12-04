@@ -5,13 +5,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None,args=["--no-sandbox"])
-    for file in sys.argv[1:] or ["index.html","WLO_v0.2.0.html"]:
+    for file in sys.argv[1:] or ["index.html","WLO_v0.3.0.html"]:
         page=browser.new_page(viewport={"width":1400,"height":920})
         errors=[]
         page.on("pageerror",lambda e: errors.append(str(e)))
         page.on("dialog",lambda d:d.accept())
         page.goto(Path(file).resolve().as_uri())
         click=lambda key:page.locator("#"+key).click()
+        page.click("[data-tab=picking]")
         click("demo")
         print(page.inner_text("#report"),flush=True)
         assert page.evaluate("results[0].better.meters<results[0].original.meters && results[0].units===5 && results[0].stops===3")

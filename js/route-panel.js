@@ -43,7 +43,23 @@ function drawReport(){
   }else if(baseline) lines.push('Для сравнения восстановите исходные задания, ширину тележки, старт и масштаб.');
   $('report').textContent=lines.join('\n');
   $('path').replaceChildren();
-  el('polyline',{points:route.points.map(p=>p.join(',')).join(' '),fill:'none',stroke:key==='better'?'#087451':'#ab5626','stroke-width':3,opacity:0.88},$('path'));
+  el('polyline',{points:route.points.map(p=>p.join(',')).join(' '),fill:'none',stroke:key==='better'?'#087451':'#ab5626','stroke-width':3,opacity:0.55},$('path'));
+  drawArrows(route.points,key==='better'?'#075c43':'#8c4522');
+}
+function drawArrows(points,color){
+  // Для встречных направлений указатели смещаются вправо по ходу движения.
+  let distance=0;
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1], dx=points[i][0]-x, dy=points[i][1]-y,len=Math.hypot(dx,dy);
+    if(!len)continue;
+    const ux=dx/len,uy=dy/len;
+    if(distance===0 || distance+len>=20 || i===points.length-1){
+      const cx=x+dx/2-uy*3,cy=y+dy/2+ux*3;
+      el('path',{d:'M-3 -2.2 L2 0 L-3 2.2',transform:'translate('+cx+' '+cy+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')',fill:'none',stroke:color,'stroke-width':1.6},$('path'));
+      distance=0;
+    }
+    distance+=len;
+  }
 }
 function calculate(){
   clearResults();

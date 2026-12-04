@@ -15,6 +15,7 @@ def check(browser, address):
         d.accept("2") if d.type == "prompt" else d.accept()
     page.on("dialog", dialog)
     page.goto(address if "://" in address else Path(address).resolve().as_uri())
+    page.locator("#layout details").evaluate_all("ds=>ds.forEach(d=>d.open=true)")
     click = lambda name: page.locator("#" + name).click()
     def state():
         return page.evaluate("({a,scale})")
