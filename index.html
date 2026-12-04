@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>WLO 0.1.1</title
+  ><link rel="stylesheet" href="css/style.css" />
+  <header>
+    <b>WLO / Планировщик склада · 0.1.1</b><span>Локальный прототип</span>
+  </header>
+  <main>
+    <aside>
+      <h3>Библиотека</h3>
+      <select id="type">
+        <option value="1000,600,15">Коробочный 1000 × 600</option>
+        <option value="1200,600,15">Коробочный 1200 × 600</option>
+        <option value="2000,600,15">Коробочный 2000 × 600</option>
+        <option value="1250,600,15">Новый 1250 × 600</option>
+        <option value="1000,400,15">Узкий (ширина условная)</option>
+        <option value="2700,1100,3">Паллетный (условный)</option></select
+      ><label
+        >Ширина, мм<input id="w" type="number" value="1000" min="1" /></label
+      ><label
+        >Глубина, мм<input id="d" type="number" value="600" min="1" /></label
+      ><label
+        >МХ на стеллаж<input id="n" type="number" value="15" min="0" /></label
+      ><button class="primary" id="add">Добавить стеллаж</button
+      ><button id="obs">Добавить препятствие</button>
+      <h3>Выбранный объект</h3>
+      <label>Название / номер<input id="name" /></label>
+      <div class="row">
+        <button id="rot">↻ 90°</button><button id="copy">Копия</button>
+      </div>
+      <label
+        >Ширина объекта, мм<input id="edit-w" type="number" min="1" /></label
+      ><label
+        >Глубина объекта, мм<input id="edit-d" type="number" min="1" /></label
+      ><label>МХ объекта<input id="edit-n" type="number" min="0" /></label>
+      <div class="row">
+        <button id="apply">Размеры</button><button id="del">Удалить</button>
+      </div>
+      <h3>Масштаб</h3>
+      <label
+        >Пикселей на метр<input
+          id="scale"
+          type="number"
+          value="24"
+          min="1"
+          step="0.1" /></label
+      ><button id="cal">Калибровать по 2 точкам</button
+      ><small
+        >Масштаб предварительный. Укажите известное расстояние на
+        чертеже.</small
+      >
+      <h3>Подсказка</h3>
+      <small
+        >Перетаскивайте объекты. Тёмная сторона — фронт отбора. Колесо —
+        масштаб, пустое место — перемещение карты. Размеры применяются к
+        выбранному объекту кнопкой «Размеры».</small
+      >
+    </aside>
+    <section>
+      <div class="toolbar">
+        <button id="undo">↶ Отмена</button
+        ><button id="save">Сохранить JSON</button
+        ><button id="load">Открыть JSON</button
+        ><input
+          id="file"
+          type="file"
+          accept=".json"
+          hidden
+          style="display: none"
+        /><button id="reset">Весь план</button><button id="grid">Сетка</button
+        ><button id="clear">Очистить</button>
+      </div>
+      <div class="stage">
+        <svg id="svg" viewBox="270 45 1320 750">
+          <defs>
+            <pattern
+              id="pat"
+              width="24"
+              height="24"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                id="gp"
+                d="M24 0H0V24"
+                fill="none"
+                stroke="#b6c8d6"
+                stroke-width=".45"
+              />
+            </pattern>
+          </defs>
+          <image href="assets/warehouse.png" width="1658" height="928" />
+          <rect
+            id="gr"
+            x="280"
+            y="50"
+            width="1300"
+            height="730"
+            fill="url(#pat)"
+            opacity=".55"
+            pointer-events="none"
+          />
+          <polygon
+            points="433,82 734,82 734,204 433,204"
+            fill="#58b8a0"
+            fill-opacity=".22"
+            stroke="#27947b"
+            stroke-dasharray="5 3"
+          />
+          <text
+            x="583"
+            y="145"
+            text-anchor="middle"
+            font-size="13"
+            fill="#176b59"
+          >
+            Приёмка (по старому плану)
+          </text>
+          <g id="objects" />
+        </svg>
+      </div>
+      <div id="stats"></div>
+    </section>
+  </main>
+  <script src="js/app.js"></script>
+</html>
