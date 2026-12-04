@@ -76,7 +76,8 @@ def check(browser, address):
     with page.expect_download() as downloaded:
         click("save")
     path=downloaded.value.path()
-    assert json.loads(path.read_text())==dict(version=1,**snapshot)
+    saved=json.loads(path.read_text())
+    assert saved["version"]==2 and all(saved[k]==v for k,v in snapshot.items())
     click("clear")
     page.set_input_files("#file",path)
     page.wait_for_function("a.length===2")

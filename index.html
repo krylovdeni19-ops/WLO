@@ -3,14 +3,27 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>WLO 0.1.1</title
+  /><title>WLO 0.2.1</title
   ><link rel="stylesheet" href="css/style.css" />
   <header>
-    <b>WLO / Планировщик склада · 0.1.1</b><span>Локальный прототип</span>
+    <b>WLO / Планировщик склада · 0.2.1</b><span>Локальный прототип</span>
   </header>
   <main>
     <aside>
-      <h3>Библиотека</h3>
+      <details id="routePanel" open><summary>Маршрут сборки</summary>
+<small id="calStatus"></small><p>Назовите коробочные стеллажи по номеру МХ, например 02. Для паллетного места укажите полный адрес.</p>
+<button id="setStart">Отметить выход из приёмки</button>
+<label>Ширина тележки, мм<input id="width" type="number" min="1"></label>
+<label>МХ и количество<textarea id="task" rows="4" placeholder="02.01.03 2&#10;04.03.01 1"></textarea></label>
+<small>Одна строка на МХ. Пустая строка начинает следующее задание.</small>
+<label>Скорость ходьбы, м/мин<input id="speed" type="number" min="0" placeholder="По замеру"></label>
+<label>Отбор одной единицы, секунд<input id="pick" type="number" min="0" placeholder="По замеру"></label>
+<button id="calculate" class="primary">Рассчитать маршрут</button>
+<select aria-label="Задание на карте" id="taskIndex"></select><select id="routeKind" aria-label="Порядок обхода"><option value="better">Предложенный порядок</option><option value="original">Порядок по листу</option></select>
+<div id="report" role="status"></div>
+<button id="makeBase">Запомнить исходную расстановку</button><button id="returnBase">Вернуть исходную расстановку</button>
+<button id="demo">Открыть учебный пример</button></details>
+<h3>Библиотека</h3>
       <select id="type">
         <option value="1000,600,15">Коробочный 1000 × 600</option>
         <option value="1200,600,15">Коробочный 1200 × 600</option>
@@ -61,6 +74,10 @@
     </aside>
     <section>
       <div class="toolbar">
+        <button id="marquee" aria-pressed="false" title="Обведите центры стеллажей рамкой">Выделить ряд</button>
+        <button id="vertical" disabled>Выровнять по вертикали</button>
+        <button id="horizontal" disabled>Выровнять по горизонтали</button>
+        <span id="groupInfo" role="status"></span>
         <button id="undo">↶ Отмена</button
         ><button id="save">Сохранить JSON</button
         ><button id="load">Открыть JSON</button
@@ -118,11 +135,11 @@
           >
             Приёмка (по старому плану)
           </text>
-          <g id="objects" />
+          <g id="objects" /><g id="path" pointer-events="none" /><g id="origin" pointer-events="none" /><g id="selection" pointer-events="none" />
         </svg>
       </div>
       <div id="stats"></div>
     </section>
   </main>
-  <script src="js/app.js"></script>
+  <script src="js/routes.js"></script><script src="js/app.js"></script><script src="js/route-panel.js"></script>
 </html>

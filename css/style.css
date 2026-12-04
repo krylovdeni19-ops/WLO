@@ -107,3 +107,9 @@ small {
     padding: 8px;
   }
 }
+#routePanel { padding-bottom: 12px; border-bottom: 1px solid #ccd5df }
+#routePanel summary { font-weight: 700; cursor: pointer; font-size: 17px }
+#routePanel p, #routePanel small { font-size: 12px }
+#routePanel textarea { display:block; width:100%; padding:8px; border:1px solid #c4cfda; border-radius:6px; font:inherit }
+#routePanel button,#routePanel select { margin:3px 0; width:100% }
+#report { white-space: pre-line; font-size:13px; line-height:1.55; margin:8px 0 }

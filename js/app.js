@@ -28,7 +28,7 @@ const inside = (x, y) =>
   (x >= 1146 && x <= 1375 && y >= 70 && y <= 214) ||
   (x >= 318 && x <= 432 && y >= 290 && y <= 450);
 function snap() {
-  history.push(JSON.stringify({ a, scale }));
+  history.push(JSON.stringify({ a, scale, trip, baseline }));
   if (history.length > 60) history.shift();
 }
 function box(o) {
@@ -75,7 +75,35 @@ function el(tag, attrs, parent) {
   parent.append(e);
   return e;
 }
+let group = [], frame = null, armed = false;
+function drawSelection() {
+  const layer=$("selection");
+  layer.replaceChildren();
+  for(const rack of group){
+    const [x,y,width,height]=box(rack);
+    el("rect",{x:x-1,y:y-1,width:width+2,height:height+2,fill:"none",stroke:"#763bc9","stroke-width":2},layer);
+  }
+  if(frame) el("rect",{x:Math.min(frame.x,frame.u),y:Math.min(frame.y,frame.v),
+    width:Math.abs(frame.x-frame.u),height:Math.abs(frame.y-frame.v),stroke:"#763bc9",fill:"#763bc9","fill-opacity":0.12},layer);
+  $("vertical").disabled=$("horizontal").disabled=group.length<2;
+  $("marquee").setAttribute("aria-pressed",String(armed));
+  $("groupInfo").textContent=armed?"Обведите мышью центры стеллажей":group.length?"Выбрано: "+group.length:"";
+}
+function resetSelection(){group=[];frame=null;armed=false;drawSelection();}
+$("marquee").onclick=()=>{const enable=!armed;resetSelection();choose(null);armed=enable;cal=null;pickingStart=false;drawSelection();};
+function alignGroup(axis){
+  if(group.length<2)return;
+  const anchor=group.reduce((p,q)=>axis==="x"?(p.y<=q.y?p:q):(p.x<=q.x?p:q));
+  if(group.every(o=>o[axis]===anchor[axis]))return;
+  snap();
+  for(const rack of group)rack[axis]=anchor[axis];
+  render();
+}
+$("vertical").onclick=()=>alignGroup("x");
+$("horizontal").onclick=()=>alignGroup("y");
 function render() {
+  drawSelection();
+  updateOverlay();
   $("objects").replaceChildren();
   let issues = 0;
   for (let o of a) {
@@ -169,6 +197,7 @@ function render() {
   $("gp").setAttribute("d", `M${scale} 0H0V${scale}`);
 }
 function choose(o) {
+  resetSelection();
   sel = o?.id ?? null;
   for (const key of ["w", "d", "n"]) {
     $("edit-" + key).value = o?.[key] ?? "";
@@ -290,6 +319,7 @@ $("scale").onchange = () => {
   let v = +$("scale").value;
   if (Number.isFinite(v) && v > 0) {
     snap();
+    trip.calibrated=false;
     setscale(v);
   } else {
     $("scale").value = scale;
@@ -300,6 +330,7 @@ $("undo").onclick = () => {
   if (history.length) {
     let p = JSON.parse(history.pop());
     a = p.a;
+    restoreTrip(p);
     setscale(p.scale);
     choose(null);
   }
@@ -315,6 +346,7 @@ function updateView() {
 }
 svg.onpointerdown = (e) => {
   let p = point(e);
+  if (pickingStart) {snap();trip.start=[p.x,p.y];pickingStart=false;clearResults();render();return;}
   if (cal !== null) {
     if (!cal.length) {
       cal.push(p);
@@ -324,6 +356,7 @@ svg.onpointerdown = (e) => {
       const value = Math.hypot(p.x - cal[0].x, p.y - cal[0].y) / m;
       if (Number.isFinite(value) && value > 0) {
         snap();
+        trip.calibrated=true;
         setscale(value);
       } else if (m !== 0) {
         alert("Нужны две разные точки и положительное расстояние");
@@ -331,6 +364,10 @@ svg.onpointerdown = (e) => {
       cal = null;
     }
     return;
+  }
+  if(armed || e.shiftKey){
+    choose(null);armed=true;frame={x:p.x,y:p.y,u:p.x,v:p.y,id:e.pointerId};
+    svg.setPointerCapture(e.pointerId);drawSelection();return;
   }
   let id = e.target.closest("[data-id]")?.dataset.id,
     o = a.find((x) => x.id === id);
@@ -341,6 +378,7 @@ svg.onpointerdown = (e) => {
   svg.setPointerCapture(e.pointerId);
 };
 svg.onpointermove = (e) => {
+  if(frame && frame.id===e.pointerId){const p=point(e);frame.u=p.x;frame.v=p.y;drawSelection();return;}
   if (!drag) return;
   let p = point(e);
   if (drag.o) {
@@ -361,7 +399,17 @@ svg.onpointermove = (e) => {
     updateView();
   }
 };
-svg.onpointerup = svg.onpointercancel = () => (drag = null);
+svg.onpointerup=e=>{
+  if(frame && frame.id===e.pointerId){
+    const p=point(e);
+    group=a.filter(o=>!o.obs && o.x>=Math.min(frame.x,p.x) && o.x<=Math.max(frame.x,p.x)
+      && o.y>=Math.min(frame.y,p.y) && o.y<=Math.max(frame.y,p.y));
+    frame=null;armed=false;drawSelection();
+  }
+  drag=null;
+};
+svg.onpointercancel=()=>{drag=null;resetSelection();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")resetSelection();});
 svg.onwheel = (e) => {
   e.preventDefault();
   let p = point(e),
@@ -376,6 +424,7 @@ svg.onwheel = (e) => {
   updateView();
 };
 $("cal").onclick = () => {
+  pickingStart=false;
   cal = [];
   alert("Выберите первую точку известного отрезка");
 };
@@ -395,7 +444,7 @@ $("clear").onclick = () => {
 };
 $("save").onclick = () => {
   let u = URL.createObjectURL(
-      new Blob([JSON.stringify({ version: 1, scale, a }, null, 2)], {
+      new Blob([JSON.stringify({ version: 2, scale, a, trip, baseline }, null, 2)], {
         type: "application/json",
       }),
     ),
@@ -408,9 +457,12 @@ $("save").onclick = () => {
 function validProject(p) {
   if (
     !p ||
-    !(p.version === undefined || p.version === 1) ||
+    !(p.version === undefined || p.version === 1 || p.version === 2) ||
     !Number.isFinite(p.scale) ||
     p.scale <= 0 ||
+    (p.version === 2 && !validTrip(p.trip)) ||
+    (p.trip !== undefined && !validTrip(p.trip)) ||
+    (p.baseline != null && (p.baseline.baseline != null || !validTrip(p.baseline.trip) || !Number.isFinite(p.baseline.meters) || p.baseline.meters<0 || !validProject(p.baseline))) ||
     !Array.isArray(p.a)
   )
     return false;
@@ -445,6 +497,7 @@ $("file").onchange = async (e) => {
     if (!validProject(p)) throw Error();
     snap();
     a = p.a;
+    restoreTrip(p);
     setscale(p.scale);
     choose(null);
   } catch {
@@ -452,4 +505,3 @@ $("file").onchange = async (e) => {
   }
   e.target.value = "";
 };
-choose(null);
