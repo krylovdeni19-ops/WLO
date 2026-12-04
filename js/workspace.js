@@ -15,20 +15,23 @@ $('rowAdd').onclick=()=>{
   if(!Number.isSafeInteger(count)||count<1||count>1000||!(gap>=0)){
     $('rowHint').textContent='Введите от 1 до 1000 стеллажей и неотрицательный зазор.';return;
   }
-  pendingRow={...size,count,gap,r:+$('angle').value,pallet:$('type').selectedIndex===5,new:$('type').selectedIndex===3};
+  pendingRow={...size,count,gap,direction:+$('direction').value,r:+$('angle').value,pallet:$('type').selectedIndex===5,new:$('type').selectedIndex===3};
   resetSelection();cal=null;pickingStart=false;svg.classList.add('placing');
   $('rowHint').textContent='Укажите центр первого стеллажа на плане. Esc — отмена.';
 };
 svg.addEventListener('pointerdown',e=>{
   if(!pendingRow)return;
   e.stopImmediatePropagation();
-  const {count,gap,...props}=pendingRow, start=point(e), step=(props.w+gap)*scale/1000;
-  const [dx,dy]=[[1,0],[0,1],[-1,0],[0,-1]][props.r/90];
+  const {count,gap,direction,...props}=pendingRow, start=point(e);
+  const [dx,dy]=[[1,0],[0,1],[-1,0],[0,-1]][direction];
+  const extent=(direction%2 === (props.r/90)%2)?props.w:props.d;
+  const step=(extent+gap)*scale/1000;
+  const rowId=crypto.randomUUID?.()||String(Date.now());
   const names=new Set(a.map(o=>o.name)), row=[];
   let number=2;
   for(let i=0;i<count;i++){
     while(names.has(String(number).padStart(2,'0')))number++;
-    row.push({...props,x:start.x+i*step*dx,y:start.y+i*step*dy,obs:false,id:crypto.randomUUID?.()||'r'+Date.now()+'-'+i,name:String(number++).padStart(2,'0')});
+    row.push({...props,rowId,x:start.x+i*step*dx,y:start.y+i*step*dy,obs:false,id:crypto.randomUUID?.()||'r'+Date.now()+'-'+i,name:String(number++).padStart(2,'0')});
   }
   const blocks=[...fixed,...a.map(box)];
   if(row.some(o=>!valid(box(o))||blocks.some(b=>overlap(box(o),b)))){

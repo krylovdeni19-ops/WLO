@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None,args=["--no-sandbox"])
-    for file in sys.argv[1:] or ["index.html","WLO_v0.3.0.html"]:
+    for file in sys.argv[1:] or ["index.html","WLO_v0.3.1.html"]:
         page=browser.new_page(viewport={"width":1400,"height":920})
         errors=[]
         page.on("pageerror",lambda e: errors.append(str(e)))

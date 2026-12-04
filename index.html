@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>WLO 0.3.0</title
+  /><title>WLO 0.3.1</title
   ><link rel="stylesheet" href="css/style.css" />
   <header><div class="brand"><i>▤</i> WLO <span>Планировщик склада</span></div><div><button id="load">Открыть JSON</button> <button id="save">Сохранить JSON</button><input id="file" type="file" accept=".json" hidden></div></header>
 <nav aria-label="Рабочие разделы"><button data-tab="layout">Расстановка</button><button data-tab="picking">Сборка</button><button data-tab="analytics">Статистика</button></nav>
@@ -25,7 +25,7 @@
       ><button id="obs">Добавить препятствие</button>
       
 <h3>Установка ряда</h3><div class="fields"><label>Количество<input id="count" type="number" min="1" value="1"></label><label>Зазор, мм<input id="gap" type="number" min="0" value="0"></label></div>
-<label>Поворот и направление<select id="angle"><option value="0">0° · вправо</option><option value="90">90° · вниз</option><option value="180">180° · влево</option><option value="270">270° · вверх</option></select></label>
+<label>Направление ряда<select id="direction"><option value="0">Горизонтально →</option><option value="1">Вертикально ↓</option><option value="2">Горизонтально ←</option><option value="3">Вертикально ↑</option></select></label><label>Поворот стеллажей<select id="angle"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
 <button class="primary" id="rowAdd">Поставить ряд на плане</button><p role="status" id="rowHint"></p>
 <details><summary>Выбранный объект</summary>
       <label>Название / номер<input id="name" /></label>

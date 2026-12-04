@@ -299,7 +299,7 @@ $("copy").onclick = () => {
       ...o,
       id: crypto.randomUUID?.() || String(Date.now()),
       x: o.x + scale * 1.5,
-      name: o.name + "к",
+      name: o.name + "к", rowId:undefined,
     };
     a.push(p);
     choose(p);
@@ -374,6 +374,10 @@ svg.onpointerdown = (e) => {
   }
   let id = e.target.closest("[data-id]")?.dataset.id,
     o = a.find((x) => x.id === id);
+  if(o && group.includes(o)){
+    drag={members:group.map(rack=>({rack,x:rack.x,y:rack.y})),start:p,pointer:e.pointerId,moved:false};
+    svg.setPointerCapture(e.pointerId);return;
+  }
   choose(o);
   if (o) {
     drag = { o, moved: false, dx: p.x - o.x, dy: p.y - o.y };
@@ -384,6 +388,13 @@ svg.onpointermove = (e) => {
   if(frame && frame.id===e.pointerId){const p=point(e);frame.u=p.x;frame.v=p.y;drawSelection();return;}
   if (!drag) return;
   let p = point(e);
+  if(drag.members){
+    if(e.pointerId!==drag.pointer)return;
+    const dx=p.x-drag.start.x,dy=p.y-drag.start.y;
+    if(!drag.moved){if(Math.hypot(dx,dy)<0.01)return;snap();drag.moved=true;}
+    for(const {rack,x,y} of drag.members){rack.x=x+dx;rack.y=y+dy;}
+    render();return;
+  }
   if (drag.o) {
     if (!drag.moved) {
       if (
@@ -416,7 +427,7 @@ svg.onpointerup=e=>{
       let first=inLine.indexOf(rack),last=first;
       while(first>0 && near(inLine[first-1],inLine[first]))first--;
       while(last+1<inLine.length && near(inLine[last],inLine[last+1]))last++;
-      group=inLine.slice(first,last+1);
+      group=rack.rowId ? a.filter(o=>!o.obs && o.rowId===rack.rowId) : inLine.slice(first,last+1);
     }
     frame=null;armed=group.length===0;drawSelection();
     if(armed)$("groupInfo").textContent="Ряд не попал в выделение. Щёлкните по стеллажу или протяните рамку.";
